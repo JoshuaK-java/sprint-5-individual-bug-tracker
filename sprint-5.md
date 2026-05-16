@@ -122,3 +122,21 @@ As a frontend developer (your downstream partner), I want to know where to find 
 The URL goes in your partner-facing README (the one you wrote in Sprint 4) and gets sent to your downstream partner directly. Your partner's consumer app — built in Sprints 6–8 — will link to this URL from a "Report a Bug" button or similar.
 
 Don't make your partner search. The first time they break something against your API, they should know exactly where to file it.
+
+## optional
+
+Sprint 5 is intentionally scoped to the public report form only — there's no admin or triage UI. To work the queue, your team uses the admin-gated /issues routes you shipped in Sprint 4 from Postman, or browses the Issue table in Prisma Studio. NextAuth and OAuth2 arrive next sprint with the consumer app.
+
+There will not be a future sprint that builds a triage UI on this Bug Tracker FE. If you want one, build it yourself. With remaining tokens this week — or, more realistically, in a fresh session once Week 7's NextAuth content lands — you can extend this FE into a full bug-triage tool. The shape of that work:
+
+Add NextAuth (Auth.js) and configure it against Auth² as an OAuth2 provider — the issuer is https://tcss-460-iam.onrender.com, the audience is your group-N-api name, the client ID/secret come from your group's pre-seeded consumer client in the tcss460-sp26 tenant.
+
+- Sign in through NextAuth and store the access token on the session; pass it as Authorization: Bearer <token> on every outbound call to your BE.
+- Call your admin-gated /issues routes — GET /issues for the list, GET /issues/:id for detail, PATCH /issues/:id for status updates, DELETE /issues/:id to clear out spam or resolved reports. These are the routes you shipped in Sprint 4.
+- Hide your triage pages behind a FE route guard. Since the JWT's role claim is always User, the FE has to ask your BE who the caller is — typically by calling a /me (or equivalent) endpoint that returns the local user row's role. Cache the result on the NextAuth session and gate the route on it. Remember: front-end route guards are a UX convenience, not a security boundary. Your BE's admin middleware is the actual trust boundary; the FE guard just keeps the routes from rendering for users who'll get a 403 anyway.
+- Build the triage UI — list view (sort/filter by status), detail view (full report + repro steps), status dropdown wired to PATCH, delete confirmation wired to DELETE, and a sign-out flow.
+- Add a sign-in / sign-out surface — even a single button on a /dashboard route is enough.
+
+Feed the agent enough context that your prompts stay short. Drop your OpenAPI spec, this sprint document, the JWT Verification with Auth² guide, the Authentication & Authorization Concepts reading, and your group's audience + client ID into the working directory. Then ask the agent to extend the FE with NextAuth, an admin-gated triage view, and the routes above. Same workflow as the public form — context first, then a short prompt.
+
+None of this is required for Sprint 5 to be complete, and none of it is graded. It's the natural next step if you want a real tool instead of a Postman habit.
